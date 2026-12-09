@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>NEON SNAKE</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Changa:wght@400;500;600;700;800&display=swap');
+:root{--cyan:#54f5e5;--pink:#ff5fc8;--violet:#9b7cff;--ink:#080b1b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#f6f7ff;font-family:Changa,system-ui,sans-serif;background:radial-gradient(ellipse at 15% 15%,#25205a 0,transparent 38%),radial-gradient(ellipse at 90% 80%,#123b50 0,transparent 38%),linear-gradient(135deg,#070918,#10152c 55%,#080c1d);display:flex;align-items:center;justify-content:center;padding:18px;overflow-x:hidden}
+.wrap{width:min(100%,560px);position:relative}.top{display:flex;align-items:center;justify-content:space-between;margin:0 4px 14px}.brand{font:800 19px/1.1 system-ui;letter-spacing:3px;color:#fff;text-shadow:0 0 18px #54f5e5}.brand span{color:var(--cyan)}.tag{font-size:11px;color:#aeb8d9;border:1px solid #ffffff20;border-radius:30px;padding:5px 11px;background:#ffffff08}
+h1{font-size:clamp(25px,6vw,36px);margin:0;text-align:center;line-height:1.3;font-weight:800}.sub{text-align:center;color:#aab3d2;font-size:13px;margin:3px 0 17px}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 12px}.setting{background:#ffffff0b;border:1px solid #ffffff1c;border-radius:13px;padding:7px 10px}.setting label{display:block;color:#9ca8cb;font-size:11px;margin-bottom:3px}.setting select{width:100%;background:#111a31;color:#f4f7ff;border:1px solid #ffffff20;border-radius:8px;padding:7px 8px;font:500 12px Changa,system-ui;outline:none}.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:12px}.stat{border:1px solid #ffffff18;background:linear-gradient(145deg,#ffffff12,#ffffff05);border-radius:15px;padding:8px 12px;text-align:center;box-shadow:inset 0 1px #ffffff12}.stat small{display:block;color:#9ca8cb;font-size:11px}.stat strong{font:700 22px system-ui;color:#fff}.stat:first-child strong{color:var(--cyan)}.stat:last-child strong{color:#ff91d9}
+.board-shell{padding:9px;border-radius:23px;background:linear-gradient(135deg,#54f5e555,#9b7cff55,#ff5fc855);box-shadow:0 18px 55px #0009,0 0 35px #54f5e51c;position:relative}
+.board{position:relative;border-radius:16px;overflow:hidden;background:#090f20;aspect-ratio:1/1;border:1px solid #ffffff20}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#060a18b8;backdrop-filter:blur(7px);text-align:center;padding:24px;transition:.25s}
+.overlay.hidden{opacity:0;pointer-events:none}.panel{max-width:290px}.orb{width:74px;height:74px;border-radius:24px;margin:0 auto 14px;background:linear-gradient(145deg,#54f5e5,#5d80ff 65%,#b56cff);box-shadow:0 0 32px #54f5e577;display:grid;place-items:center;font-size:36px;transform:rotate(-8deg)}
+.panel h2{font-size:25px;margin:0 0 5px}.panel p{color:#b7c0dc;font-size:13px;margin:0 0 17px}
+button{font:600 14px Changa,system-ui;border:0;cursor:pointer;color:#071321;background:linear-gradient(100deg,#54f5e5,#9af7d9);padding:11px 24px;border-radius:13px;box-shadow:0 7px 22px #54f5e533;transition:transform .15s,filter .15s}button:active{transform:scale(.96)}button.secondary{background:#ffffff12;color:#eaf1ff;border:1px solid #ffffff22;box-shadow:none}
+.actions{display:flex;gap:9px;justify-content:center;margin:13px 0 8px}.hint{text-align:center;color:#8995b7;font-size:11px;margin:7px 0 10px}
+.mobile{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,43px);gap:5px;justify-content:center;margin:13px auto 2px;direction:ltr}
+.mobile button{padding:0;border-radius:12px;background:#ffffff12;border:1px solid #ffffff20;color:#eafcff;box-shadow:none;font-size:19px;touch-action:manipulation}
+.mobile .up{grid-column:2}.mobile .left{grid-column:1;grid-row:2}.mobile .down{grid-column:2;grid-row:2}.mobile .right{grid-column:3;grid-row:2}
+.footer{text-align:center;color:#667394;font:10px system-ui;margin-top:12px;letter-spacing:1px}
+@media(min-width:600px){.mobile{display:none}}
+</style></head>
+<body><main class="wrap">
+<div class="top"><div class="brand">NEON <span>SNAKE</span></div><div class="tag">ARCADE • 01</div></div>
+<h1>جاهزة للتحدّي؟</h1><div class="sub">اجمعي الطاقة… وخلّي الثعبان يكبر! ✦</div>
+<div class="settings"><div class="setting"><label for="difficulty">مستوى الصعوبة</label><select id="difficulty"><option value="easy">سهل · هادئ</option><option value="normal" selected>متوسط · متوازن</option><option value="hard">صعب · سريع</option><option value="extreme">جنوني · خاطف</option></select></div><div class="setting"><label for="walls">حدود الساحة</label><select id="walls"><option value="solid" selected>اصطدام وخسارة</option><option value="wrap">عبور للجهة الثانية</option></select></div></div>
+<div class="stats"><div class="stat"><small>النقاط</small><strong id="score">0</strong></div><div class="stat"><small>أفضل نتيجة</small><strong id="best">0</strong></div><div class="stat"><small>السرعة</small><strong id="speed">1×</strong></div></div>
+<div class="board-shell"><div class="board"><canvas id="game" width="480" height="480"></canvas>
+<div class="overlay" id="overlay"><div class="panel"><div class="orb">🐍</div><h2 id="overlayTitle">NEON SNAKE</h2><p id="overlayText">التقطي الكرات المضيئة، وتجنّبي الاصطدام. كل لقمة تقرّبك من رقم قياسي جديد!</p><button id="start">ابدئي اللعب</button></div></div>
+</div></div>
+<div class="actions"><button id="pause" class="secondary">إيقاف مؤقت Ⅱ</button><button id="restart" class="secondary">إعادة اللعب ↻</button></div>
+<div class="hint">التحكم: الأسهم أو WASD — وعلى الهاتف استخدمي الأزرار أو اسحبي داخل الساحة<br>يمكنك تغيير السرعة وطريقة التعامل مع الحواف قبل بدء الجولة أو بينها.</div>
+<div class="mobile"><button class="up" data-dir="up">↑</button><button class="left" data-dir="left">←</button><button class="down" data-dir="down">↓</button><button class="right" data-dir="right">→</button></div>
+<div class="footer">GLOW • GROW • GO</div></main>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),N=24,C=20;
+const scoreEl=document.getElementById('score'),bestEl=document.getElementById('best'),speedEl=document.getElementById('speed'),overlay=document.getElementById('overlay'),title=document.getElementById('overlayTitle'),msg=document.getElementById('overlayText'),startBtn=document.getElementById('start');
+let snake,prevSnake=[],food,dir,next,score,best=+(localStorage.getItem('neonSnakeBest')||0),running=false,paused=false,dead=false,tick=0,last=0,particles=[],pulse=0;
+const difficulty=document.getElementById("difficulty"),walls=document.getElementById("walls");
+const speeds={easy:205,normal:145,hard:105,extreme:76};
+bestEl.textContent=best;
+function reset(){snake=[{x:11,y:12},{x:10,y:12},{x:9,y:12},{x:8,y:12}];prevSnake=snake.map(s=>({...s}));dir={x:1,y:0};next={...dir};score=0;tick=0;particles=[];dead=false;spawn();updateStats();draw()}
+function spawn(){do{food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}}while(snake.some(s=>s.x===food.x&&s.y===food.y))}
+function updateStats(){scoreEl.textContent=score;speedEl.textContent=(1+Math.floor(score/5)*.15).toFixed(2)+'×'}
+function setDir(d){if(d.x+dir.x===0&&d.y+dir.y===0)return;next=d}
+function start(){if(dead)reset();running=true;paused=false;overlay.classList.add('hidden');last=0;requestAnimationFrame(loop)}
+function end(){running=false;dead=true;overlay.classList.remove('hidden');title.textContent='انتهت اللعبة!';msg.textContent=`نتيجتك ${score} نقطة. جولة ثانية؟`;startBtn.textContent='العبِي من جديد';}
+function togglePause(){if(dead)return;if(!running){start();return}paused=!paused;if(paused){running=false;title.textContent='استراحة قصيرة';msg.textContent='الثعبان ينتظرك… خذي وقتك!';startBtn.textContent='متابعة اللعب';overlay.classList.remove('hidden')}else start()}
+function loop(t){if(!running)return;if(!last)last=t;let interval=Math.max(48,speeds[difficulty.value]-score*1.15);if(t-last>=interval){step();last=t;tick=0}else{tick=Math.min(1,(t-last)/interval)}draw(tick);requestAnimationFrame(loop)}
+function step(){dir=next;prevSnake=snake.map(s=>({...s}));let h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};if(walls.value==='wrap'){h.x=(h.x+N)%N;h.y=(h.y+N)%N}else if(h.x<0||h.y<0||h.x>=N||h.y>=N){end();return}if(snake.some((s,i)=>i<snake.length-1&&s.x===h.x&&s.y===h.y)){end();return}snake.unshift(h);if(h.x===food.x&&h.y===food.y){score+=10;for(let i=0;i<18;i++)particles.push({x:(food.x+.5)*C,y:(food.y+.5)*C,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*4,a:1});spawn();if(score>best){best=score;localStorage.setItem('neonSnakeBest',best)}}else snake.pop();updateStats();particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a-=.045});particles=particles.filter(p=>p.a>0);pulse+=.13}
+function rounded(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function draw(alpha=1){ctx.clearRect(0,0,480,480);let g=ctx.createLinearGradient(0,0,480,480);g.addColorStop(0,'#0a1226');g.addColorStop(1,'#10152d');ctx.fillStyle=g;ctx.fillRect(0,0,480,480);
+ctx.strokeStyle='#9cb7ff0b';ctx.lineWidth=1;for(let i=0;i<=N;i++){ctx.beginPath();ctx.moveTo(i*C,0);ctx.lineTo(i*C,480);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*C);ctx.lineTo(480,i*C);ctx.stroke()}
+let fx=(food.x+.5)*C,fy=(food.y+.5)*C;ctx.save();ctx.shadowBlur=25;ctx.shadowColor='#ff62c8';let r=6+Math.sin(pulse)*1.2;let fg=ctx.createRadialGradient(fx-2,fy-3,1,fx,fy,r+5);fg.addColorStop(0,'#fff');fg.addColorStop(.3,'#ffb3e6');fg.addColorStop(1,'#ff42b5');ctx.fillStyle=fg;ctx.beginPath();ctx.arc(fx,fy,r+2,0,Math.PI*2);ctx.fill();ctx.restore();ctx.strokeStyle='#ffe4f7';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(fx,fy-8);ctx.quadraticCurveTo(fx+2,fy-14,fx+7,fy-12);ctx.stroke();
+snake.forEach((s,i)=>{let before=prevSnake[i]||s;let dx=s.x-before.x,dy=s.y-before.y;const wrapping=walls.value==='wrap';if(wrapping){if(dx>N/2)dx-=N;if(dx< -N/2)dx+=N;if(dy>N/2)dy-=N;if(dy< -N/2)dy+=N}let px=before.x+dx*alpha,py=before.y+dy*alpha;if(wrapping){px=(px+N)%N;py=(py+N)%N}let w=C-4,a=i===0?1:Math.max(.25,1-i/snake.length*.68);let positions=[[px,py]];if(wrapping){if(px<.7)positions.push([px+N,py]);if(px>N-.7)positions.push([px-N,py]);if(py<.7)positions.push([px,py+N]);if(py>N-.7)positions.push([px,py-N]);if(px<.7&&py<.7)positions.push([px+N,py+N]);if(px<.7&&py>N-.7)positions.push([px+N,py-N]);if(px>N-.7&&py<.7)positions.push([px-N,py+N]);if(px>N-.7&&py>N-.7)positions.push([px-N,py-N])}positions.forEach(([gx,gy])=>{let x=gx*C+2,y=gy*C+2;let grad=ctx.createLinearGradient(x,y,x+w,y+w);if(i===0){grad.addColorStop(0,'#c4fff5');grad.addColorStop(.45,'#54f5e5');grad.addColorStop(1,'#39a9d8')}else{grad.addColorStop(0,`rgba(126,255,235,${a})`);grad.addColorStop(1,`rgba(75,119,255,${a})`)}ctx.save();ctx.shadowBlur=i===0?19:8;ctx.shadowColor=i===0?'#54f5e5':'#397bff';ctx.fillStyle=grad;rounded(x,y,w,w,i===0?7:6);ctx.restore();if(i===0){let ex=x+10,ey=y+7;ctx.fillStyle='#09243a';ctx.beginPath();ctx.arc(ex,ey,2.1,0,7);ctx.arc(ex+7,ey,2.1,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex-.5,ey-.8,.7,0,7);ctx.arc(ex+6.5,ey-.8,.7,0,7);ctx.fill()}})});particles.forEach(p=>{ctx.globalAlpha=p.a;ctx.fillStyle='#a8fff4';ctx.shadowBlur=12;ctx.shadowColor='#54f5e5';ctx.beginPath();ctx.arc(p.x,p.y,2.5,0,7);ctx.fill()});ctx.globalAlpha=1;bestEl.textContent=best}
+document.addEventListener('keydown',e=>{let map={ArrowUp:{x:0,y:-1},w:{x:0,y:-1},ArrowDown:{x:0,y:1},s:{x:0,y:1},ArrowLeft:{x:-1,y:0},a:{x:-1,y:0},ArrowRight:{x:1,y:0},d:{x:1,y:0}};let k=e.key.length===1?e.key.toLowerCase():e.key;if(map[k]){e.preventDefault();setDir(map[k])}if(e.code==='Space'){e.preventDefault();togglePause()}});
+document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();let m={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};setDir(m[b.dataset.dir])}));
+let touch=null;canvas.addEventListener('pointerdown',e=>{touch={x:e.clientX,y:e.clientY}});canvas.addEventListener('pointerup',e=>{if(!touch)return;let dx=e.clientX-touch.x,dy=e.clientY-touch.y;if(Math.max(Math.abs(dx),Math.abs(dy))>18)setDir(Math.abs(dx)>Math.abs(dy)?{x:Math.sign(dx),y:0}:{x:0,y:Math.sign(dy)});touch=null});
+startBtn.addEventListener('click',start);document.getElementById('pause').addEventListener('click',togglePause);document.getElementById('restart').addEventListener('click',()=>{reset();start()});
+reset();
+})();
+</script></body></html>
